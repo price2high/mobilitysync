@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MobilitySync - Biomechanical Joint & Osteology Atlas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        specimenBg: '#07090e',
+                        specimenPanel: '#0e121a',
+                        specimenSurface: '#141a24',
+                        slateBorder: '#232b38',
+                        boneIvory: '#f3efe6',
+                        boneMuted: '#9aa3b2',
+                        cartilageCyan: '#06b6d4',
+                        synovialGlow: '#22d3ee',
+                        fasciaTendon: '#f97316',
+                        tissueCrimson: '#ef4444'
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Space Mono', 'monospace'],
+                        serif: ['Newsreader', 'Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Medical/Scientific Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #07090e;
+            color: #f3efe6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image: 
+                radial-gradient(rgba(35, 43, 56, 0.4) 1px, transparent 0),
+                linear-gradient(to right, rgba(20, 26, 36, 0.4) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 26, 36, 0.4) 1px, transparent 1px);
+            background-size: 32px 32px, 96px 96px, 96px 96px;
+        }
+
+        .font-specimen-title { font-family: 'Cinzel', serif; }
+        .font-monograph { font-family: 'Newsreader', Georgia, serif; }
+        .font-clinical { font-family: 'JetBrains Mono', monospace; }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #07090e; }
+        ::-webkit-scrollbar-thumb { background: #232b38; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+        /* Radiograph X-Ray Glow */
+        .bone-path {
+            stroke: #e2e8f0;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
+            transition: all 0.3s ease;
+        }
+
+        .bone-highlight {
+            stroke: #22d3ee !important;
+            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.8)) !important;
+        }
+
+        .joint-chamber-pulse {
+            animation: chamberBeacon 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes chamberBeacon {
+            0% { r: 6; opacity: 0.9; stroke-width: 1.5; }
+            50% { r: 15; opacity: 0.2; stroke-width: 1; }
+            100% { r: 22; opacity: 0; stroke-width: 0.5; }
+        }
+
+        .fascial-meridian {
+            stroke-dasharray: 4, 3;
+            animation: meridianFlow 20s linear infinite;
+        }
+
+        @keyframes meridianFlow {
+            to { stroke-dashoffset: -100; }
+        }
+
+        /* Protractor Degree Overlay Marker */
+        .angle-arc {
+            stroke-dasharray: 2, 2;
+            animation: arcRotate 6s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cartilageCyan selection:text-black">
+
+    <!-- Top Medical Specimen Navigation -->
+    <header class="border-b border-slateBorder bg-specimenBg/95 backdrop-blur sticky top-0 z-50 px-4 sm:px-6 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded border border-cartilageCyan/40 bg-cartilageCyan/10 flex items-center justify-center text-cartilageCyan shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+                    <i class="fa-solid fa-compass-drafting text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-specimen-title text-base sm:text-lg font-black tracking-wider text-boneIvory">MOBILITY<span class="text-cartilageCyan">SYNC</span></span>
+                        <span class="text-[9px] font-clinical uppercase tracking-widest px-2 py-0.5 rounded border border-slateBorder bg-specimenSurface text-boneMuted">Kinesiology Lab • v3.8</span>
+                    </div>
+                    <p class="text-[11px] font-clinical text-boneMuted/70 hidden sm:block">Osteokinematic Articulation & Fascial Decompression Atlas</p>
+                </div>
+            </div>
+
+            <!-- Header Utility Badges -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded border border-slateBorder bg-specimenSurface/70 text-[11px] font-clinical text-boneMuted">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cartilageCyan animate-pulse"></span>
+                    <span>ACTIVE CALIBRATION:</span>
+                    <span id="calibrated-plane-label" class="text-boneIvory font-semibold">SAGITTAL PLANE</span>
+                </div>
+
+                <button id="btn-open-rx" class="px-3.5 py-1.5 rounded border border-slateBorder hover:border-cartilageCyan bg-specimenSurface text-xs font-clinical text-boneIvory flex items-center gap-2 transition">
+                    <i class="fa-solid fa-file-medical text-cartilageCyan"></i>
+                    <span class="hidden sm:inline">Prescription (Rx)</span>
+                    <span id="saved-rx-count" class="px-1.5 py-0.2 text-[10px] rounded bg-cartilageCyan text-black font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Biomechanical Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-8">
+
+        <!-- Top Status & Anatomy Chamber Readout -->
+        <section class="border border-slateBorder bg-specimenPanel/80 rounded-lg p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded border border-slateBorder bg-specimenBg flex items-center justify-center text-cartilageCyan text-xs font-clinical">
+                    § 01
+                </div>
+                <div>
+                    <span class="text-[10px] font-clinical uppercase tracking-wider text-boneMuted block">Targeted Osteological Region</span>
+                    <h2 id="active-joint-display" class="font-specimen-title text-base sm:text-lg font-bold text-boneIvory">
+                        POLYARTICULAR KINETIC CHAIN (FULL SPECIMEN)
+                    </h2>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-clinical text-boneMuted mr-1">Biomechanic Mode:</span>
+                <button class="plane-btn px-2.5 py-1 rounded text-[11px] font-clinical border border-cartilageCyan bg-cartilageCyan/15 text-cartilageCyan font-semibold" data-plane="sagittal">Sagittal (Flex/Ext)</button>
+                <button class="plane-btn px-2.5 py-1 rounded text-[11px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:text-boneIvory" data-plane="frontal">Frontal (Ab/Ad)</button>
+                <button class="plane-btn px-2.5 py-1 rounded text-[11px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:text-boneIvory" data-plane="transverse">Transverse (Rot)</button>
+            </div>
+        </section>
+
+        <!-- Dual-Viewport Biomechanical Stage -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left 6-cols: The Osteological Specimen Canvas (X-Ray Radiograph View) -->
+            <div class="lg:col-span-6 border border-slateBorder bg-specimenPanel rounded-lg p-5 flex flex-col items-center relative overflow-hidden shadow-2xl">
+                <!-- Drafting Corner Marks & Rulers -->
+                <div class="absolute top-2 left-2 text-[9px] font-clinical text-boneMuted/40 select-none">GRID: KIN-842 // 1.0mm</div>
+                <div class="absolute top-2 right-2 flex items-center gap-1.5 text-[9px] font-clinical text-boneMuted/40 select-none">
+                    <span>X: <span id="mouse-x">100</span></span>
+                    <span>Y: <span id="mouse-y">170</span></span>
+                </div>
+                <div class="absolute bottom-2 left-2 text-[9px] font-clinical text-boneMuted/40 select-none">SCALE: 1:12 ADULT MALE HUMAN</div>
+
+                <!-- Layer & View Controls -->
+                <div class="w-full flex items-center justify-between pb-3 mb-2 border-b border-slateBorder/60">
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-toggle-fascia" class="px-2 py-1 rounded text-[10px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:border-cartilageCyan transition flex items-center gap-1">
+                            <i class="fa-solid fa-wave-square text-fasciaTendon text-[9px]"></i> Fascial Lines
+                        </button>
+                        <button id="btn-toggle-angles" class="px-2 py-1 rounded text-[10px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:border-cartilageCyan transition flex items-center gap-1">
+                            <i class="fa-solid fa-chart-pie text-cartilageCyan text-[9px]"></i> Caliper Arcs
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1 bg-specimenBg p-0.5 rounded border border-slateBorder">
+                        <button id="btn-view-ant" class="px-2 py-0.5 text-[10px] font-clinical rounded bg-cartilageCyan text-black font-bold transition">Anterior</button>
+                        <button id="btn-view-post" class="px-2 py-0.5 text-[10px] font-clinical rounded text-boneMuted hover:text-boneIvory transition">Posterior</button>
+                    </div>
+                </div>
+
+                <!-- The Interactive Skeletal Specimen Vector -->
+                <div class="relative w-full max-w-[340px] aspect-[1/1.75] bg-specimenBg/90 border border-slateBorder rounded p-2 flex items-center justify-center">
+                    <svg id="skeletal-canvas" viewBox="0 0 200 350" class="w-full h-full select-none cursor-crosshair">
+                        <defs>
+                            <pattern id="caliper-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#161e2b" stroke-width="0.5"/>
+                            </pattern>
+                            <radialGradient id="jointBeacon" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#22d3ee" stop-opacity="1"/>
+                                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Background Grid Ruler Lines -->
+                        <rect width="200" height="350" fill="url(#caliper-grid)" />
+                        
+                        <!-- Translucent Soft Tissue Envelope -->
+                        <path id="tissue-envelope" d="M100,16 C88,16 82,24 82,34 C82,44 88,48 91,52 C72,58 56,66 48,112 C42,145 32,175 35,178 C38,181 44,172 49,150 C54,128 64,120 72,126 C72,138 72,165 74,180 C74,210 74,250 72,315 C70,325 86,326 87,316 C89,280 89,235 95,190 L105,190 C111,235 111,280 113,316 C114,326 130,325 128,315 C126,250 126,210 126,180 C128,165 128,138 128,126 C136,120 146,128 151,150 C156,172 162,181 165,178 C168,175 158,145 152,112 C144,66 128,58 109,52 C112,48 118,44 118,34 C118,24 112,16 100,16 Z" 
+                              fill="#0d1420" fill-opacity="0.4" stroke="#1f2c3f" stroke-width="0.8" />
+
+                        <!-- SKELETAL OSTEOLOGY LAYER -->
+                        <g id="skeleton-group" class="bone-path">
+                            
+                            <!-- Cranium & Maxilla -->
+                            <g id="bone-cranium">
+                                <path d="M87,27 C87,17 113,17 113,27 C113,34 109,38 107,41 L105,45 L95,45 L93,41 C91,38 87,34 87,27 Z" fill="#080d16" stroke="#e2e8f0" stroke-width="1.3" />
+                                <ellipse cx="94.5" cy="28" rx="2.5" ry="3" fill="#05080f" stroke="#94a3b8" stroke-width="0.7" />
+                                <ellipse cx="105.5" cy="28" rx="2.5" ry="3" fill="#05080f" stroke="#94a3b8" stroke-width="0.7" />
+                                <polygon points="100,32 98.5,35 101.5,35" fill="#05080f" stroke="#94a3b8" stroke-width="0.6" />
+                                <path d="M94,40 Q100,44 106,40" fill="none" stroke="#cbd5e1" stroke-width="1.1" />
+                            </g>
+
+                            <!-- Cervical Spine (C1 - C7) -->
+                            <g id="bone-cervical" stroke="#cbd5e1" stroke-width="1.8">
+                                <line x1="97" y1="47" x2="103" y2="47" />
+                                <line x1="96" y1="50" x2="104" y2="50" />
+                                <line x1="97" y1="53" x2="103" y2="53" />
+                                <line x1="96" y1="56" x2="104" y2="56" />
+                            </g>
+
+                            <!-- Clavicles (S-shaped Collarbones) -->
+                            <path id="bone-clavicles" d="M100,58 Q85,55 68,66 M100,58 Q115,55 132,66" fill="none" stroke="#f1f5f9" stroke-width="2.2" stroke-linecap="round" />
+
+                            <!-- Sternum Manubrium & Xiphoid Process -->
+                            <path id="bone-sternum" d="M98,59 L102,59 L101.5,92 L98.5,92 Z" fill="#cbd5e1" stroke="#f8fafc" stroke-width="0.9" />
+
+                            <!-- Thoracic Ribcage (True & False Rib Arcs) -->
+                            <g id="bone-ribcage" fill="none" stroke="#94a3b8" stroke-width="1.1" class="opacity-80">
+                                <path d="M98,62 Q79,63 80,70 Q88,73 99,66" />
+                                <path d="M102,62 Q121,63 120,70 Q112,73 101,66" />
+                                <path d="M98,67 Q74,69 76,79 Q86,82 99,72" />
+                                <path d="M102,67 Q126,69 124,79 Q114,82 101,72" />
+                                <path d="M98,74 Q72,76 74,88 Q86,91 99,79" />
+                                <path d="M102,74 Q128,76 126,88 Q114,91 101,79" />
+                                <path d="M98,81 Q72,84 75,97 Q88,98 99,86" />
+                                <path d="M102,81 Q128,84 125,97 Q112,98 101,86" />
+                                <path d="M98,89 Q74,92 78,104 Q89,105 99,94" />
+                                <path d="M102,89 Q126,92 122,104 Q111,105 101,94" />
+                            </g>
+
+                            <!-- Lumbar Vertebrae (L1 - L5) -->
+                            <g id="bone-lumbar" stroke="#f1f5f9" stroke-width="2.2">
+                                <line x1="97" y1="102" x2="103" y2="102" />
+                                <line x1="96" y1="110" x2="104" y2="110" />
+                                <line x1="96" y1="118" x2="104" y2="118" />
+                                <line x1="95" y1="126" x2="105" y2="126" />
+                                <line x1="95" y1="135" x2="105" y2="135" />
+                            </g>
+
+                            <!-- Pelvic Girdle, Ilium Wings & Pubis -->
+                            <g id="bone-pelvis">
+                                <path d="M95,142 L105,142 L102,158 L98,158 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1" />
+                                <path d="M95,142 C82,136 72,143 74,155 C75,164 82,168 85,162 Z" fill="#080e1a" stroke="#e2e8f0" stroke-width="1.8" />
+                                <path d="M105,142 C118,136 128,143 126,155 C125,164 118,168 115,162 Z" fill="#080e1a" stroke="#e2e8f0" stroke-width="1.8" />
+                                <ellipse cx="91" cy="166" rx="4.5" ry="3.5" fill="#05080f" stroke="#94a3b8" stroke-width="1" />
+                                <ellipse cx="109" cy="166" rx="4.5" ry="3.5" fill="#05080f" stroke="#94a3b8" stroke-width="1" />
+                            </g>
+
+                            <!-- Upper Limbs: Humerus, Radius, Ulna, Carpals -->
+                            <!-- Left Arm -->
+                            <g id="bone-arm-left">
+                                <path d="M68,68 Q58,92 50,117" fill="none" stroke="#f1f5f9" stroke-width="4.2" stroke-linecap="round" />
+                                <circle cx="50" cy="117" r="3" fill="#cbd5e1" />
+                                <path d="M49,120 L37,165" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" />
+                                <path d="M52,120 L41,166" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                                <path d="M39,167 L36,176 M38,167 L33,175 M40,167 L38,177" stroke="#64748b" stroke-width="1.2" stroke-linecap="round" />
+                            </g>
+                            <!-- Right Arm -->
+                            <g id="bone-arm-right">
+                                <path d="M132,68 Q142,92 150,117" fill="none" stroke="#f1f5f9" stroke-width="4.2" stroke-linecap="round" />
+                                <circle cx="150" cy="117" r="3" fill="#cbd5e1" />
+                                <path d="M151,120 L163,165" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" />
+                                <path d="M148,120 L159,166" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                                <path d="M161,167 L164,176 M162,167 L167,175 M160,167 L162,177" stroke="#64748b" stroke-width="1.2" stroke-linecap="round" />
+                            </g>
+
+                            <!-- Lower Limbs: Femur, Patella, Tibia, Fibula, Tarsals -->
+                            <!-- Left Leg -->
+                            <g id="bone-leg-left">
+                                <path d="M85,164 Q82,202 80,240" fill="none" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round" />
+                                <ellipse cx="80" cy="242" rx="3.5" ry="4" fill="#f8fafc" stroke="#06b6d4" stroke-width="1" />
+                                <path d="M80,246 L81,308" fill="none" stroke="#f8fafc" stroke-width="3.8" stroke-linecap="round" />
+                                <path d="M76,250 L77,306" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" />
+                                <path d="M81,310 L71,322 L85,324 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9" />
+                            </g>
+                            <!-- Right Leg -->
+                            <g id="bone-leg-right">
+                                <path d="M115,164 Q118,202 120,240" fill="none" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round" />
+                                <ellipse cx="120" cy="242" rx="3.5" ry="4" fill="#f8fafc" stroke="#06b6d4" stroke-width="1" />
+                                <path d="M120,246 L119,308" fill="none" stroke="#f8fafc" stroke-width="3.8" stroke-linecap="round" />
+                                <path d="M124,250 L123,306" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" />
+                                <path d="M119,310 L129,322 L115,324 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9" />
+                            </g>
+
+                        </g>
+
+                        <!-- OPTIONAL LAYER: FASCIAL MERIDIAN TENSION LINES -->
+                        <g id="fascial-layer" class="hidden">
+                            <!-- Superficial Back Line (SBL) -->
+                            <path d="M100,20 C100,60 90,140 85,240 C80,280 81,320 81,320" fill="none" stroke="#f97316" stroke-width="1.2" class="fascial-meridian opacity-70" />
+                            <path d="M100,20 C100,60 110,140 115,240 C120,280 119,320 119,320" fill="none" stroke="#f97316" stroke-width="1.2" class="fascial-meridian opacity-70" />
+                            <!-- Spiral Kinetic Line -->
+                            <path d="M68,68 Q100,120 115,164 Q80,240 81,308" fill="none" stroke="#06b6d4" stroke-width="1.2" class="fascial-meridian opacity-60" />
+                        </g>
+
+                        <!-- OPTIONAL LAYER: CALIPER DEGREE PROTRACTORS -->
+                        <g id="caliper-arcs" class="hidden">
+                            <!-- Glenohumeral Articulation Angle -->
+                            <path d="M68,45 A 25 25 0 0 1 88,68" fill="none" stroke="#22d3ee" stroke-width="1" class="angle-arc" />
+                            <text x="56" y="44" fill="#22d3ee" font-family="monospace" font-size="7">180° ROM</text>
+                            <!-- Acetabulofemoral (Hip) Arc -->
+                            <path d="M85,135 A 30 30 0 0 1 115,135" fill="none" stroke="#f97316" stroke-width="1" class="angle-arc" />
+                            <text x="88" y="130" fill="#f97316" font-family="monospace" font-size="7">θ = 125°</text>
+                            <!-- Talocrural (Ankle) Arc -->
+                            <path d="M81,295 A 15 15 0 0 1 95,310" fill="none" stroke="#22d3ee" stroke-width="1" class="angle-arc" />
+                            <text x="96" y="304" fill="#22d3ee" font-family="monospace" font-size="7">20° DF</text>
+                        </g>
+
+                        <!-- INTERACTIVE ARTICULATION CAPSULES (CLICKABLE NODES) -->
+                        <!-- Shoulders / Scapulothoracic -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="shoulders">
+                            <circle cx="68" cy="68" r="9" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="68" cy="68" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <circle cx="132" cy="68" r="9" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="132" cy="68" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <text x="145" y="71" class="text-[8px] font-clinical fill-boneMuted select-none">GLENOHUMERAL</text>
+                        </g>
+
+                        <!-- Thoracic Vertebral Axis -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="spine">
+                            <circle cx="100" cy="98" r="10" class="joint-chamber-pulse stroke-synovialGlow fill-none" />
+                            <circle cx="100" cy="98" r="5.5" class="fill-synovialGlow group-hover:fill-cartilageCyan transition" />
+                            <text x="110" y="101" class="text-[8px] font-clinical fill-boneMuted select-none">T1-T12 AXIS</text>
+                        </g>
+
+                        <!-- Pelvic & Acetabulofemoral (Hips) -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="hips">
+                            <circle cx="85" cy="164" r="11" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="85" cy="164" r="6" class="fill-cartilageCyan group-hover:fill-fasciaTendon transition" />
+                            <circle cx="115" cy="164" r="11" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="115" cy="164" r="6" class="fill-cartilageCyan group-hover:fill-fasciaTendon transition" />
+                            <text x="127" y="167" class="text-[8px] font-clinical fill-boneMuted select-none">ACETABULUM (HIP)</text>
+                        </g>
+
+                        <!-- Patellofemoral (Knees) -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="knees">
+                            <circle cx="80" cy="242" r="9" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="80" cy="242" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <circle cx="120" cy="242" r="9" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="120" cy="242" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <text x="131" y="245" class="text-[8px] font-clinical fill-boneMuted select-none">PATELLAR</text>
+                        </g>
+
+                        <!-- Talocrural & Subtalar (Ankles) -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="ankles">
+                            <circle cx="81" cy="308" r="8" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="81" cy="308" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <circle cx="119" cy="308" r="8" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="119" cy="308" r="5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <text x="130" y="311" class="text-[8px] font-clinical fill-boneMuted select-none">TALOCRURAL</text>
+                        </g>
+
+                        <!-- Carpometacarpal (Wrists) -->
+                        <g class="joint-hotspot cursor-pointer group" data-joint="wrists">
+                            <circle cx="39" cy="167" r="8" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="39" cy="167" r="4.5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <circle cx="161" cy="167" r="8" class="joint-chamber-pulse stroke-cartilageCyan fill-none" />
+                            <circle cx="161" cy="167" r="4.5" class="fill-cartilageCyan group-hover:fill-synovialGlow transition" />
+                            <text x="168" y="170" class="text-[8px] font-clinical fill-boneMuted select-none">CARPALS</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right 6-cols: Active Articulation Inspector & Clinical Monographs -->
+            <div class="lg:col-span-6 flex flex-col gap-5">
+                
+                <!-- Joint Diagnostic Dossier Capsule -->
+                <div class="border border-slateBorder bg-specimenPanel rounded-lg p-5 flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slateBorder/80 pb-3">
+                        <span class="text-[10px] font-clinical uppercase tracking-wider text-cartilageCyan flex items-center gap-1.5">
+                            <i class="fa-solid fa-microscope"></i> Biomechanical Articulation Card
+                        </span>
+                        <span id="active-anatomical-code" class="text-[10px] font-clinical px-2 py-0.5 rounded bg-specimenSurface border border-slateBorder text-boneMuted">ARTICULATION: MULTI-AXIS</span>
+                    </div>
+
+                    <div>
+                        <h3 id="dossier-headline" class="font-specimen-title text-xl font-bold text-boneIvory mb-1">
+                            Systemic Kinetic Integration
+                        </h3>
+                        <p id="dossier-biomech-notes" class="text-xs text-boneMuted leading-relaxed font-monograph text-base">
+                            Select any pulsing joint capsule on the radiograph to isolate specific articulating bones, mechanical restrictions, and physical-therapy grade movement monographs.
+                        </p>
+                    </div>
+
+                    <!-- Target Tissue & Osteology Breakdown -->
+                    <div class="grid grid-cols-2 gap-3 p-3 bg-specimenBg rounded border border-slateBorder/60 text-xs font-clinical">
+                        <div>
+                            <span class="text-[9px] uppercase tracking-wider text-boneMuted/70 block">Target Tissue</span>
+                            <span id="dossier-tissue-target" class="text-boneIvory font-medium">All Connective Tissue</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] uppercase tracking-wider text-boneMuted/70 block">Kinematic Restriction</span>
+                            <span id="dossier-restriction" class="text-cartilageCyan font-medium">Global Sedentary Guarding</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Specimen Actions -->
+                    <div class="flex items-center justify-between pt-1 text-xs font-clinical">
+                        <button id="btn-shuffle-monograph" class="px-3 py-2 rounded bg-cartilageCyan hover:bg-synovialGlow text-black font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-shuffle"></i> Random Prescription
+                        </button>
+                        <button id="btn-reset-specimen" class="text-boneMuted hover:text-boneIvory transition underline">
+                            Clear Target Isolation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Matrix Controls: Environment & Hardware Setup -->
+                <div class="border border-slateBorder bg-specimenPanel/70 rounded-lg p-4 flex flex-col gap-3">
+                    <span class="text-[10px] font-clinical uppercase tracking-wider text-boneMuted flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> Diagnostic Filters
+                    </span>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs font-clinical">
+                        <!-- Location filter -->
+                        <div>
+                            <label class="text-[10px] text-boneMuted block mb-1">Environment:</label>
+                            <select id="filter-env" class="w-full bg-specimenBg border border-slateBorder rounded p-2 text-boneIvory focus:border-cartilageCyan outline-none">
+                                <option value="all">Any Environment</option>
+                                <option value="home">Home (Floor / Mat)</option>
+                                <option value="gym">Gym Rig / Wall</option>
+                                <option value="office">Workstation Desk</option>
+                            </select>
+                        </div>
+                        <!-- Equipment filter -->
+                        <div>
+                            <label class="text-[10px] text-boneMuted block mb-1">Tissue Tool:</label>
+                            <select id="filter-eq" class="w-full bg-specimenBg border border-slateBorder rounded p-2 text-boneIvory focus:border-cartilageCyan outline-none">
+                                <option value="all">Any Equipment</option>
+                                <option value="none">Zero Equipment</option>
+                                <option value="band">Tension Band</option>
+                                <option value="foam_roller">Foam Roller / Mat</option>
+                                <option value="stick">Dowel / Broomstick</option>
+                                <option value="dumbbell">Light Bell / Weight</option>
+                            </select>
+                        </div>
+                        <!-- Protocol Format Filter -->
+                        <div>
+                            <label class="text-[10px] text-boneMuted block mb-1">Protocol Format:</label>
+                            <select id="filter-format" class="w-full bg-specimenBg border border-slateBorder rounded p-2 text-boneIvory focus:border-cartilageCyan outline-none">
+                                <option value="all">All Formats (30 Total)</option>
+                                <option value="workout">Multi-Phase Workouts</option>
+                                <option value="isolation">Targeted Joint Drills</option>
+                                <option value="reset">Postural / Restorative</option>
+                            </select>
+                        </div>
+                        <!-- Search Protocol -->
+                        <div>
+                            <label class="text-[10px] text-boneMuted block mb-1">Search Anatomical Term:</label>
+                            <input type="text" id="filter-keyword" placeholder="e.g. Psoas, Dorsiflexion..." class="w-full bg-specimenBg border border-slateBorder rounded p-2 text-boneIvory placeholder-boneMuted/50 focus:border-cartilageCyan outline-none">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Clinical Movement Monographs Index -->
+        <section class="flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slateBorder pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cartilageCyan"></span>
+                    <h3 class="font-specimen-title text-base sm:text-lg font-bold text-boneIvory tracking-wide">
+                        PRESCRIBED MOBILIZATION PROTOCOLS
+                    </h3>
+                </div>
+                <span id="protocols-count" class="text-xs font-clinical text-boneMuted">INDEX: 30 PROTOCOLS VERIFIED</span>
+            </div>
+
+            <div id="monograph-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically populated clinical movement cards -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Detailed Clinical Protocol Modal (Rx) -->
+    <div id="protocol-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 hidden">
+        <div class="border border-slateBorder bg-specimenPanel rounded-lg max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Modal Header with Clinical Bar -->
+            <div class="p-5 border-b border-slateBorder flex items-center justify-between bg-specimenBg">
+                <div class="flex items-center gap-3 min-w-0 pr-4">
+                    <div class="w-9 h-9 rounded border border-cartilageCyan/40 bg-cartilageCyan/10 flex items-center justify-center text-cartilageCyan font-clinical text-xs flex-shrink-0">
+                        Rx
+                    </div>
+                    <div class="min-w-0">
+                        <span id="modal-rx-id" class="text-[9px] uppercase px-1.5 py-0.5 rounded font-clinical bg-specimenSurface border border-slateBorder text-cartilageCyan">MONO-01</span>
+                        <h3 id="modal-title" class="font-specimen-title text-base sm:text-lg font-bold text-boneIvory truncate mt-0.5">Protocol Title</h3>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="modal-save-rx-btn" class="px-3 py-1.5 rounded border border-slateBorder bg-specimenSurface hover:border-cartilageCyan text-xs font-clinical text-boneIvory flex items-center gap-1.5 transition">
+                        <i class="fa-regular fa-bookmark"></i>
+                        <span class="hidden sm:inline">Save Rx</span>
+                    </button>
+                    <button id="close-modal" class="w-8 h-8 rounded border border-slateBorder bg-specimenSurface hover:bg-cartilageCyan hover:text-black text-boneMuted flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content (Anatomical Vectors & Step Cadence) -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                
+                <!-- Clinical Description & Vector Diagram -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="md:col-span-2 p-4 rounded bg-specimenBg border border-slateBorder flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-clinical uppercase text-cartilageCyan tracking-wider block mb-1">
+                                Physiological Objective
+                            </span>
+                            <p id="modal-summary" class="text-sm font-monograph text-boneIvory leading-relaxed text-base">
+                                Summary loading...
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slateBorder/60 text-xs font-clinical text-boneMuted mt-4">
+                            <div><span class="text-[9px] block uppercase text-boneMuted/70">Environment</span><strong id="modal-env" class="text-boneIvory">Home</strong></div>
+                            <div><span class="text-[9px] block uppercase text-boneMuted/70">Hardware</span><strong id="modal-eq" class="text-boneIvory">None</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Kinetic Vector Diagram -->
+                    <div id="modal-vector-box" class="p-3 rounded bg-specimenBg border border-slateBorder flex flex-col items-center justify-center">
+                        <!-- Populated with SVG -->
+                    </div>
+                </div>
+
+                <!-- Repetition & Breath Prescription Sequence -->
+                <div class="p-4 rounded bg-specimenBg border border-slateBorder">
+                    <span class="text-[10px] font-clinical uppercase text-cartilageCyan tracking-wider block mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol"></i> Step-by-Step Articulation Cadence
+                    </span>
+                    <div id="modal-steps-container" class="space-y-2.5 text-xs font-clinical">
+                        <!-- Steps populated -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Saved Prescription Sheet Drawer -->
+    <div id="rx-drawer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="border border-slateBorder bg-specimenPanel rounded-lg max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-slateBorder flex items-center justify-between bg-specimenBg">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check text-cartilageCyan"></i>
+                    <h3 class="font-specimen-title text-sm font-bold text-boneIvory">PERSONAL OSTEOPATHIC PRESCRIPTION (Rx)</h3>
+                </div>
+                <button id="close-rx-drawer" class="w-7 h-7 rounded border border-slateBorder bg-specimenSurface hover:bg-cartilageCyan hover:text-black text-boneMuted flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <div id="rx-list" class="p-4 overflow-y-auto space-y-3 flex-1 font-clinical text-xs">
+                <!-- Dynamically populated saved Rx cards -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Osteopathic & Physical Therapy Mobility Protocols Database
+        const clinicalProtocols = [
+            {
+                id: "rx-01",
+                code: "HIP-PELV-01",
+                format: "workout",
+                title: "Acetabulofemoral 90/90 Capsule Decompression",
+                joint: "hips",
+                jointLabel: "Pelvis & Hip Capsule",
+                env: "home",
+                envLabel: "Floor / Living Room",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Restores bilateral internal and external rotation in the femoral head. Reduces anterior pelvic tilt torque and relieves lumbar compensatory strain from sitting.",
+                tissue: "Psoas Major, Piriformis, Gluteus Medius",
+                restriction: "Restricted Femoral Internal Rotation",
+                angle: "90° Inter-limb Arc",
+                steps: [
+                    "90/90 Seated Base — 8 slow transitions side-to-side without hands touching the floor",
+                    "Lead Leg Forward Trunk Hinge — Hold deepest neutral-spine stretch for 6 deep diaphragmatic breaths",
+                    "Trail Leg Active Heel Lift — 8 slow isometric lift pulses targeting internal rotator recruitment",
+                    "Lizard Adductor Rocking — 6 sweeping posterior reaches on each hip"
+                ]
+            },
+            {
+                id: "rx-02",
+                code: "VERT-THOR-02",
+                format: "isolation",
+                title: "Thoracic Kyphosis & Ribcage Decompression",
+                joint: "spine",
+                jointLabel: "T1-T12 Thoracic Spine",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "foam_roller",
+                eqLabel: "Foam Roller / Mat",
+                summary: "Mobilizes stiff thoracic facet joints to reverse desk slouching, expands vital lung capacity, and relieves scapular pinching without spinal hyperextension.",
+                tissue: "Erector Spinae, Rhomboids, Intercostals",
+                restriction: "Cervicothoracic Flexion Lock",
+                angle: "35° Extension Range",
+                steps: [
+                    "Segmental Spine Cat-Cow Waves — 10 slow vertebrae-by-vertebrae rolls syncing with breathing",
+                    "Fulcrum Roller Extension Pulses — 4 controlled extension breaths per upper rib segment",
+                    "Side-Lying Quadruped Open-Book Twist — 8 sweeping rotational reach repetitions per side",
+                    "Supported Child's Pose Lateral Hand Walk — 5 full breath expansions into the lateral ribs"
+                ]
+            },
+            {
+                id: "rx-03",
+                code: "TALO-CRUR-03",
+                format: "workout",
+                title: "Talocrural Joint Distraction & Dorsiflexion",
+                joint: "ankles",
+                jointLabel: "Ankle & Foot Arches",
+                env: "gym",
+                envLabel: "Gym Floor / Rack",
+                eq: "band",
+                eqLabel: "Tension Band",
+                summary: "Uses mechanical band distraction over the talus bone to clear anterior ankle pinches, restoring full squat depth and knee-over-toe athletic mobility.",
+                tissue: "Soleus, Gastrocnemius, Talus Capsule",
+                restriction: "Talus Bone Posterior Glide Block",
+                angle: "25° Dorsiflexion Target",
+                steps: [
+                    "Low-Anchor Banded Talus Distraction — 15 forward knee drives directly over the 2nd toe",
+                    "Deficit Weight-Plate Calf Drops — 10 controlled eccentric reps holding 3 seconds at bottom",
+                    "Tibialis Anterior Wall Taps — 20 rhythmic shin activations to balance posterior tension",
+                    "Deep ATG Squat Pry with Elbows — Rest in bottom position for 8 calm diaphragmatic breaths"
+                ]
+            },
+            {
+                id: "rx-04",
+                code: "SCAP-GLEN-04",
+                format: "reset",
+                title: "Glenohumeral Capsule & Subscapularis Reset",
+                joint: "shoulders",
+                jointLabel: "Shoulders & Scapulae",
+                env: "office",
+                envLabel: "Workstation Desk",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Can be executed directly at a desk. Frees rounded forward-shoulder impingements, decompresses the supraspinatus, and resets scapular upward rotation.",
+                tissue: "Pectoralis Minor, Serratus Anterior, Subscapularis",
+                restriction: "Anterior Humeral Head Glide",
+                angle: "180° Overhead Elevation",
+                steps: [
+                    "Seated Wall/Desk W-Y-T Scapular Retractions — 12 deliberate slow squeezes",
+                    "Desk Thread-the-Needle Rotations — 8 fluid reach-through reps per side",
+                    "Chin Tucks with Scapular Setting — 10 reps holding 3 seconds each",
+                    "Eagle Arm Posterior Blade Stretch — Hold cross for 6 deep upper-back breaths"
+                ]
+            },
+            {
+                id: "rx-05",
+                code: "PATE-FEMO-05",
+                format: "workout",
+                title: "Patellofemoral & Quad Tendon Bulletproofing",
+                joint: "knees",
+                jointLabel: "Knees & Hamstrings",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Relieves patellar tendon irritation and runner's knee by mobilizing tight rectus femoris fibers, unlocking hamstring length, and remodeling knee connective tissue.",
+                tissue: "Quadriceps Tendon, Patellar Ligament, Biceps Femoris",
+                restriction: "Patellar Tracking Tension",
+                angle: "140° Knee Flexion",
+                steps: [
+                    "Elevated Rear-Foot Couch Stretch — Hold 8 slow belly breaths per leg",
+                    "Low Poliquin Step-Down Heel Taps — 12 slow controlled repetitions per leg",
+                    "Elephant Walk Hamstring Flossing — 20 alternating standing knee extensions",
+                    "Seated Pancake Adductor Hinge — 8 slow forward reaches with a neutral lumbar spine"
+                ]
+            },
+            {
+                id: "rx-06",
+                code: "CARP-MET-06",
+                format: "reset",
+                title: "Carpal Tunnel & Forearm Tendon Glide",
+                joint: "wrists",
+                jointLabel: "Wrists & Forearms",
+                env: "office",
+                envLabel: "Workstation Desk",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Decompresses the median nerve, frees wrist extensor stiffness from typing, and builds wrist resilience for pushups, handstands, and heavy barbell front racks.",
+                tissue: "Flexor Digitorum, Extensor Carpi, Pronator Teres",
+                restriction: "Carpal Transverse Ligament Tightness",
+                angle: "90° Extension Arc",
+                steps: [
+                    "Desk Forward-Lean Wrist Extension Rocking — 12 slow rhythmic pulses",
+                    "Reversed Palms Forearm Flexor Stretch — Hold for 6 deep calming breaths",
+                    "Fist-to-Finger Spread Extensions — 20 full open-and-close explosive pulses",
+                    "Dorsal Back-of-Hand Gentle Rolls — 10 slow circles without bearing full weight"
+                ]
+            },
+            {
+                id: "rx-07",
+                code: "DOWE-THOR-07",
+                format: "isolation",
+                title: "Broomstick / Dowel Postural De-Rotation",
+                joint: "spine",
+                jointLabel: "Thoracic Spine & Ribs",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "stick",
+                eqLabel: "Dowel / Broomstick",
+                summary: "Uses a rigid fulcrum to unlock ribcage rotation, expand clavicular breathing, and safely lengthen latissimus dorsi attachments without lumbar compensation.",
+                tissue: "Latissimus Dorsi, Thoracolumbar Fascia, Obliques",
+                restriction: "Rotational Facet Lock",
+                angle: "45° Lateral Flexion",
+                steps: [
+                    "Overhead Dowel Dislocates — 15 slow full-arc sweeps without bending elbows",
+                    "Seated Dowel Axial Rotation — 10 controlled turns per side with locked pelvis",
+                    "Good Morning Hinge with 3-Point Dowel Alignment — 10 slow hinge reps",
+                    "Behind-the-Back Dowel Chest Expansion — Hold 6 deep rib-expanding breaths"
+                ]
+            },
+            {
+                id: "rx-08",
+                code: "KETT-SCAP-08",
+                format: "workout",
+                title: "Loaded Kettlebell Arm Bar & Lat Clearance",
+                joint: "shoulders",
+                jointLabel: "Glenohumeral Joint",
+                env: "gym",
+                envLabel: "Gym Floor",
+                eq: "dumbbell",
+                eqLabel: "Light Kettlebell / Bell",
+                summary: "Utilizes light progressive load to drive active stabilization of the rotator cuff and safely expand overhead glenohumeral clearance before heavy lifting.",
+                tissue: "Infraspinatus, Teres Minor, Latissimus Dorsi",
+                restriction: "Overhead Abduction Restriction",
+                angle: "180° Stable Lockout",
+                steps: [
+                    "Side-Lying Kettlebell Arm Bar — Hold vertical bell for 6 deep belly breaths each side",
+                    "Half-Kneeling Bell Windmills — 8 slow reaches with eye contact locked on the bell",
+                    "Floor Pullover with Controlled Eccentric — 10 reps emphasizing lat expansion",
+                    "Prone Swimmers with High Elbows — 8 reps keeping hands clearing floor"
+                ]
+            },
+            {
+                id: "rx-09",
+                code: "PLNT-FASC-09",
+                format: "isolation",
+                title: "Barefoot Plantar & Achilles Spring Remodeling",
+                joint: "ankles",
+                jointLabel: "Ankle & Foot Arches",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Restores responsiveness to the 33 joints and 26 bones of the foot. Re-establishes the windlass mechanism and frees chronic Achilles tendon tightness.",
+                tissue: "Plantar Fascia, Achilles Tendon, Flexor Hallucis Longus",
+                restriction: "Collapsed Arch & Stiff Great Toe",
+                angle: "60° 1st MTP Extension",
+                steps: [
+                    "Isolated Toe Yoga (Great Toe / 4 Lesser Toes) — 15 deliberate lifts per foot",
+                    "Kneeling Plantar Toe-Sit — Hold posture for 6 calm diaphragmatic breaths",
+                    "Ankle CARs (Controlled Articular Rotations) — 5 slow giant circles each direction",
+                    "Single-Leg Short Foot Dome Activations — 10 second hold per rep, 5 reps each side"
+                ]
+            },
+            {
+                id: "rx-10",
+                code: "JEFF-POST-10",
+                format: "workout",
+                title: "Segmental Jefferson Curl & Posterior Chain",
+                joint: "knees",
+                jointLabel: "Hamstrings & Spinal Erectors",
+                env: "gym",
+                envLabel: "Gym Floor / Plate",
+                eq: "dumbbell",
+                eqLabel: "Light Weight / Bell",
+                summary: "Safely builds tensile strength and loaded flexibility through the hamstrings, calves, and thoracolumbar sheath by flexing the spine vertebra by vertebra.",
+                tissue: "Biceps Femoris, Semitendinosus, Thoracolumbar Sheath",
+                restriction: "Posterior Chain Guarding",
+                angle: "Full Spinal Flexion Arc",
+                steps: [
+                    "Deficit Jefferson Curl (Vertebra by Vertebra) — 8 slow rolling reps with light weight",
+                    "Single-Leg Elevated Hamstring Stretch — Hold lowest edge for 6 deep breaths per leg",
+                    "Wide-Stance Seated Good Morning — 8 slow controlled hinges",
+                    "Standing Cross-Legged IT Band Drop — Hold each side for 6 full cycles of breath"
+                ]
+            },
+            {
+                id: "rx-11",
+                code: "LUMB-QL-11",
+                format: "reset",
+                title: "Quadratus Lumborum (QL) & Side-Body Release",
+                joint: "spine",
+                jointLabel: "Lumbar Spine & Pelvis",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Relieves unilateral lower back spasms and hip hiking caused by tight quadratus lumborum muscles pulling the pelvic iliac crest out of level.",
+                tissue: "Quadratus Lumborum, External Obliques, Iliopsoas",
+                restriction: "Lateral Spinal Flexion Block",
+                angle: "30° Lateral Hinge",
+                steps: [
+                    "Side-Lying Banana Stretch with Crossed Ankles — Hold 8 deep rib breaths per side",
+                    "Kneeling Gate Pose with Overhead Lateral Reach — 8 slow sweeping reaches per side",
+                    "Seated Mermaid Lateral Spine Bend — Hold deepest point for 6 full breaths",
+                    "Prone Sphinx with Alternating Shoulder Drops — 10 slow alternating rotations"
+                ]
+            },
+            {
+                id: "rx-12",
+                code: "BAND-PECT-12",
+                format: "isolation",
+                title: "Rig-Anchored Banded Lat & Chest Opener",
+                joint: "shoulders",
+                jointLabel: "Glenohumeral & Thorax",
+                env: "gym",
+                envLabel: "Gym Rig / Wall",
+                eq: "band",
+                eqLabel: "Tension Band",
+                summary: "Anchors to any power rack or rig to produce immediate intra-articular space in the shoulder joint before bench pressing or snatching.",
+                tissue: "Pectoralis Major, Latissimus Dorsi, Coracobrachialis",
+                restriction: "Pectoral & Lat Shortening",
+                angle: "120° Horizontal Abduction",
+                steps: [
+                    "Banded Overhead Lat Distraction — Drop hips back for 6 full exhalations per side",
+                    "Banded External Rotation at 90° Abduction — 12 slow reps squeezing rear delt",
+                    "High-Anchor Cross-Body Pec Stretch — Hold 6 deep diaphragm breaths per arm",
+                    "Banded Pull-Aparts with 2-Second Hold — 15 controlled reps"
+                ]
+            },
+            {
+                id: "rx-13",
+                code: "PIRI-SCI-13",
+                format: "reset",
+                title: "Piriformis Decompression & Sciatic Nerve Glide",
+                joint: "hips",
+                jointLabel: "Deep Gluteal & Pelvis",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Gently flosses the sciatic nerve through the piriformis canal, dispelling sharp hip aches and restoring free femoral internal-external rotation.",
+                tissue: "Piriformis, Gemelli, Sciatic Nerve Sheath",
+                restriction: "Sciatic Nerve Entrapment",
+                angle: "90° External Hip Angle",
+                steps: [
+                    "Supine Figure-4 Piriformis Stretch — Hold 8 calm deep breaths per side",
+                    "Active Pigeon Pose with Level Pelvis — Hold for 8 deep diaphragmatic breaths",
+                    "Seated Spinal Glute Hug Twist — 6 slow breaths twisting toward the raised knee",
+                    "Supine Windshield Wiper Hip Waves — 12 gentle rolling reps side-to-side"
+                ]
+            },
+            {
+                id: "rx-14",
+                code: "KINE-REST-14",
+                format: "reset",
+                title: "Nocturnal Parasympathetic Joint Decompression",
+                joint: "spine",
+                jointLabel: "Full Spine & Pelvis",
+                env: "home",
+                envLabel: "Home / Bed / Floor",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Switches the autonomic nervous system into parasympathetic recovery mode, releasing protective muscle tone across all spinal vertebrae before sleep.",
+                tissue: "Full Myofascial System, Diaphragm",
+                restriction: "Chronic Sympathetic Tone",
+                angle: "Restorative Alignment",
+                steps: [
+                    "Legs-Up-The-Wall Pose (Viparita Karani) — 15 slow full-belly breaths with closed eyes",
+                    "Reclining Bound Angle Pose — 10 deep expansive breaths letting knees fall wide",
+                    "Passive Supine Lumbar Twists — 8 calm breaths on each side letting gravity drop the knees",
+                    "Wide-Knee Child's Pose with Supported Head — Hold for 10 slow relaxed breaths"
+                ]
+            },
+            {
+                id: "rx-15",
+                code: "KINE-DYNA-15",
+                format: "workout",
+                title: "Polyarticular Morning Synovial Awakening",
+                joint: "all",
+                jointLabel: "Systemic Polyarticular",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Circulates synovial fluid across the shoulders, thoracic vertebrae, hips, and ankles in one continuous 4-phase kinetic flow.",
+                tissue: "Polyarticular Kinetic Chain (Full Body)",
+                restriction: "Morning Synovial Fluid Sluggishness",
+                angle: "Continuous Dynamic Waves",
+                steps: [
+                    "World's Greatest Stretch Complex — 6 deliberate reps per side with pauses",
+                    "Downward Dog to Upward Cobra Flow — 8 slow wave-like spinal transitions",
+                    "Cossack Squat Lateral Shifts — 8 alternating reps keeping both heels rooted",
+                    "Standing Arm & Ribcage Windmills — 12 smooth circles forward and backward"
+                ]
+            },
+            {
+                id: "rx-16",
+                code: "SQUAT-PRIM-16",
+                format: "workout",
+                title: "Deep Squat (ATG) Kinetic Chain Primer",
+                joint: "hips",
+                jointLabel: "Acetabulofemoral & Talus",
+                env: "gym",
+                envLabel: "Gym Floor / Plate",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "A comprehensive multi-phase routine synchronizing ankle dorsiflexion, adductor length, and hip capsule clearance for deep rock-bottom squatting without heel lift or spinal flexion.",
+                tissue: "Adductor Magnus, Talocrural Capsule, Psoas",
+                restriction: "Anterior Hip Pinch & Calf Lock",
+                angle: "135° Deep Squat Flexion",
+                steps: [
+                    "Tibialis Knee-Over-Toe Lunge Drops — 10 slow forward pulses per leg",
+                    "Wide Sumo Stance Prying Squat — 8 gentle rotational reaches grabbing opposite ankles",
+                    "Butterfly Isometric Adductor Overcomes — 6 reps pushing knees down for 5 seconds",
+                    "Passive Deep Squat Bottom Rest — 10 quiet belly breaths holding ankle collars"
+                ]
+            },
+            {
+                id: "rx-17",
+                code: "SNAT-THOR-17",
+                format: "workout",
+                title: "Overhead Barbell & Snatch Lockout Sequence",
+                joint: "shoulders",
+                jointLabel: "Thoracic Spine & Glenohumeral",
+                env: "gym",
+                envLabel: "Gym Rig / Bar",
+                eq: "stick",
+                eqLabel: "Dowel / Broomstick",
+                summary: "Pre-lifting kinetic sequence engineered to unlock thoracic extension and upward scapular tilt, enabling effortless overhead barbell lockout without hyperextending the lumbar spine.",
+                tissue: "Lower Trapezius, Serratus Anterior, Latissimus",
+                restriction: "Overhead Thoracic Extension Block",
+                angle: "180° Vertical Axial Plane",
+                steps: [
+                    "Wide-Grip Dowel Overhead Wall Slides — 12 slow controlled sliding extensions",
+                    "Kneeling Bench Thoracic Pullover Prayer — Hold deep dip for 6 full diaphragmatic exhalations",
+                    "Prone Scapular Swimmers with Stick Touch — 8 deliberate rotations clearing the floor",
+                    "Standing Behind-the-Neck Snatch Grip Press — 8 slow lockouts holding 2 seconds at peak"
+                ]
+            },
+            {
+                id: "rx-18",
+                code: "RUNN-TIBI-18",
+                format: "workout",
+                title: "Runners Posterior Chain & Tibial Decompression",
+                joint: "ankles",
+                jointLabel: "Achilles & Plantar Complex",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "foam_roller",
+                eqLabel: "Foam Roller / Mat",
+                summary: "Clears runner shin splints, tight calves, and posterior chain tension by targeting fascial adhesions along the gastroc-soleus complex and plantar aponeurosis.",
+                tissue: "Tibialis Posterior, Soleus, Plantar Fascia",
+                restriction: "Tibial Shear & Achilles Tendinitis",
+                angle: "30° Dorsiflexion Arc",
+                steps: [
+                    "Foam Roller Calves Cross-Friction Shearing — 12 slow sweeps with ankle rotations",
+                    "Single-Leg Straight & Bent-Knee Wall Calf Stretches — Hold 6 deep breaths each variation",
+                    "Eccentric Heel Drops off Stair Edge — 12 slow 4-second descending reps per side",
+                    "Barefoot Plantar Tennis Ball Rolling — 60 seconds of deliberate pressure per foot"
+                ]
+            },
+            {
+                id: "rx-19",
+                code: "CARS-UPPR-19",
+                format: "isolation",
+                title: "Upper Extremity CARs (Controlled Articular Rotations)",
+                joint: "shoulders",
+                jointLabel: "Cervical & Glenohumeral",
+                env: "office",
+                envLabel: "Workstation Desk",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Daily morning joint maintenance protocol based on Functional Range Conditioning. Irradiates tension to maximize rotational clearance of the neck, scapulae, and shoulders.",
+                tissue: "Rotator Cuff, Sternocleidomastoid, Scapular Stabilizers",
+                restriction: "Glenoid Fossa Joint Adhesions",
+                angle: "360° Rotational Circle",
+                steps: [
+                    "Cervical Spine CARs — 5 giant slow circles per direction without moving the ribcage",
+                    "Scapular Elevation, Retraction, Depression & Protraction CARs — 8 full square box reps",
+                    "Glenohumeral Full-Range Rotational Circles — 5 giant controlled circles per arm",
+                    "Elbow Pronation & Supination Axial Rotations — 10 deliberate full-arc turns"
+                ]
+            },
+            {
+                id: "rx-20",
+                code: "CARS-LOWR-20",
+                format: "isolation",
+                title: "Lower Extremity CARs (Pelvis, Tibia, Talocrural)",
+                joint: "hips",
+                jointLabel: "Acetabular & Knee Joint",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "FRC-based joint hygiene circuit isolating rotational mechanics of the hip capsule and tibial rotation to protect the knees from twisting shear forces during athletic maneuvers.",
+                tissue: "Deep Hip Rotators, Popliteus, Peroneals",
+                restriction: "Tibial & Femoral Torsion Loss",
+                angle: "360° Circumduction",
+                steps: [
+                    "Standing Supported Hip CARs — 5 massive controlled fire-hydrant circles each leg",
+                    "Seated Tibial Rotational Flossing — 10 active internal-external foot sweeps without moving the knee",
+                    "Talocrural Giant Ankle Circles — 6 slow maximum-perimeter rotations per direction",
+                    "Pelvic Segmental Cat-Cow Tilts (Isolating Sacrum Only) — 10 deliberate micro-tilts"
+                ]
+            },
+            {
+                id: "rx-21",
+                code: "COUC-PANC-21",
+                format: "workout",
+                title: "Couch-Pancake Hip Flexor & Adductor Chain",
+                joint: "hips",
+                jointLabel: "Psoas, Rectus Femoris & Adductors",
+                env: "home",
+                envLabel: "Floor / Wall",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Combines the legendary couch stretch with wide-straddle pancake hinges to permanently open both the anterior hip capsule and inner groin adductors.",
+                tissue: "Psoas, Rectus Femoris, Gracilis, Adductor Brevis",
+                restriction: "Tight Hip Flexors & Groin Guarding",
+                angle: "150° Hip Extension & Abduction",
+                steps: [
+                    "Wall-Anchored Rear-Foot Couch Stretch — Hold vertical torso for 8 slow exhalations per side",
+                    "Glute Squeeze Pulses in Couch Stretch — 8 deliberate pelvic tuck pulses per leg",
+                    "Wide-Straddle Seated Pancake Forward Hinge — 8 slow pulsing hinges with neutral spine",
+                    "Pancake Center Chest-to-Floor Rest — Hold end range for 6 deep diaphragmatic breaths"
+                ]
+            },
+            {
+                id: "rx-22",
+                code: "CERV-OCCI-22",
+                format: "reset",
+                title: "Suboccipital & Tech-Neck Forward Head Reset",
+                joint: "spine",
+                jointLabel: "C1-C2 Atlas & Axis Vertebrae",
+                env: "office",
+                envLabel: "Workstation Desk",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Releases tight suboccipital muscles at the base of the skull that cause tension headaches, cervical disc compression, and chronic forward head posture from monitor usage.",
+                tissue: "Rectus Capitis, Obliquus Capitis, Upper Trapezius",
+                restriction: "Forward Cranial Translation",
+                angle: "20° Axial Retraction",
+                steps: [
+                    "Two-Finger Axial Chin Retractions — 12 slow reps pulling head straight back",
+                    "Suboccipital Base of Skull Self-Myofascial Thumbs Release — Hold pressure for 6 calm breaths",
+                    "Levator Scapulae Diagonal Armpit Sniff Stretch — Hold 6 deep lateral breaths per side",
+                    "Thoracic Spine Wall Posture Repositioning — 30 seconds pressing head and shoulder blades flat"
+                ]
+            },
+            {
+                id: "rx-23",
+                code: "ROTA-CUFF-23",
+                format: "isolation",
+                title: "Infraspinatus & Sleeper Internal Capsule Clearance",
+                joint: "shoulders",
+                jointLabel: "Glenohumeral Posterior Wall",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Targets the posterior capsule and external rotators of the shoulder to resolve thrower's shoulder, bench-press impingement, and internal rotation deficits (GIRD).",
+                tissue: "Infraspinatus, Teres Minor, Posterior Capsule",
+                restriction: "Glenohumeral Internal Rotation Deficit (GIRD)",
+                angle: "70° Internal Rotation",
+                steps: [
+                    "Side-Lying Sleeper Stretch with 90° Elbow — Hold gentle downward press for 6 breaths",
+                    "Sleeper Isometric Antagonist Press Up — Push wrist into hand for 5 seconds, 5 reps",
+                    "Prone 90/90 Shoulder Internal Rotation Liftoffs — 8 slow active end-range lifts",
+                    "Cross-Body Humeral Head Compression Hug — Hold 6 full chest expansions per arm"
+                ]
+            },
+            {
+                id: "rx-24",
+                code: "BARE-GAIT-24",
+                format: "reset",
+                title: "Plantar Arch Domes & Great Toe Valgus Restorative",
+                joint: "ankles",
+                jointLabel: "Metatarsophalangeal & Arches",
+                env: "home",
+                envLabel: "Home / Floor",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Re-awakens the intrinsic foot musculature to rebuild fallen arches, restore the windlass spring mechanism, and alleviate bunion pressure at the 1st MTP joint.",
+                tissue: "Abductor Hallucis, Flexor Digitorum Brevis, Plantar Ligaments",
+                restriction: "Arch Collapse & 1st Toe Abduction Loss",
+                angle: "45° Metatarsal Spread",
+                steps: [
+                    "Short-Foot Arch Doming (Pulling Ball of Foot to Heel) — 10 holds of 5 seconds each foot",
+                    "Great Toe Abduction (Spreading Big Toe Outward) — 12 active spread reps",
+                    "Interdigital Hand-to-Foot Finger Weaves — 10 ankle rotations with fingers between toes",
+                    "Barefoot Tip-Toe to Heel Rocker Walks — 20 deliberate rolling steps forward and back"
+                ]
+            },
+            {
+                id: "rx-25",
+                code: "KNEE-DECR-25",
+                format: "isolation",
+                title: "Terminal Knee Extension & VMO Meniscal Unloader",
+                joint: "knees",
+                jointLabel: "Tibiofemoral & Patellar",
+                env: "gym",
+                envLabel: "Gym Floor / Rack",
+                eq: "band",
+                eqLabel: "Tension Band",
+                summary: "Strengthens the vastus medialis oblique (VMO) and clears meniscal compression by locking out the knee under safe banded terminal extension traction.",
+                tissue: "Vastus Medialis Oblique (VMO), Meniscus, Popliteus",
+                restriction: "Lack of Full Knee Extension Lockout",
+                angle: "0° Full Terminal Extension",
+                steps: [
+                    "Banded Terminal Knee Extensions (TKE) — 15 slow reps squeezing teardrop quad 2s",
+                    "Reverse Sled Drags or Backward Incline Walking — 2 minutes of continuous toe-to-heel steps",
+                    "Prone Knee Floss Hang over Bed Edge — Hold gravity stretch for 6 deep breaths per leg",
+                    "Poliquin Slant-Board Step Downs — 10 slow controlled reps each side"
+                ]
+            },
+            {
+                id: "rx-26",
+                code: "WRST-LOAD-26",
+                format: "workout",
+                title: "Handstand & Pushup Loaded Wrist Extension Prep",
+                joint: "wrists",
+                jointLabel: "Radiocarpal & Distal Radioulnar",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Essential preparatory protocol for gymnasts, calisthenics athletes, and yogis to safely bear full bodyweight on extended wrists without joint impingement.",
+                tissue: "Pronator Quadratus, Radiocarpal Capsule, Flexor Carpi Radialis",
+                restriction: "Wrist Extension Pinches at 90°",
+                angle: "105° Over-Extension Arc",
+                steps: [
+                    "Quadruped Forward Shoulder-Over-Wrist Lean Rocks — 12 slow rhythmic shifts",
+                    "Side-to-Side Knuckle Transitions on Knees — 10 gentle weight-bearing transfers",
+                    "Fingers-Facing-Knees Palm Peels — 10 gentle peeling rocks backward",
+                    "First-Knuckle Finger Pushups from Knees — 12 controlled reps building finger strength"
+                ]
+            },
+            {
+                id: "rx-27",
+                code: "LUMB-DISC-27",
+                format: "workout",
+                title: "Lumbar Disc Herniation & Sciatic Nerve Floss",
+                joint: "spine",
+                jointLabel: "L4-S1 Lumbar Spinal Roots",
+                env: "home",
+                envLabel: "Floor / Mat",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Uses gentle McKenzie-based prone press-ups and seated sciatic nerve glides to centralize disc bulges and alleviate radiating glute and calf pain.",
+                tissue: "L4-L5-S1 Nerve Roots, Sciatic Sheath, Multifidus",
+                restriction: "Nerve Root Tethering & Flexion Intolerance",
+                angle: "Centralized Extension Vector",
+                steps: [
+                    "Prone Passive Sphinx Rest on Forearms — 8 deep belly breaths letting belly drop",
+                    "McKenzie Prone Pushups (Keeping Pelvis Glued to Floor) — 10 slow gentle arches",
+                    "Seated Slump Sciatic Nerve Glides — 10 reps coordinating chin lift with toe pull",
+                    "Side-Lying Fetal Position Decompression — 6 calm deep diaphragmatic breaths"
+                ]
+            },
+            {
+                id: "rx-28",
+                code: "DIAP-THOR-28",
+                format: "reset",
+                title: "3D Diaphragmatic Rib Flaring & Intercostal Decompression",
+                joint: "spine",
+                jointLabel: "Costovertebral & Ribcage",
+                env: "home",
+                envLabel: "Floor / Bed",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "Mobilizes the 24 costovertebral joints where the ribs attach to the spine, expanding 360° lung capacity and reversing chronic chest breathing.",
+                tissue: "Diaphragm, External Intercostals, Serratus Posterior",
+                restriction: "Rigid Ribcage & Shallow Apical Breathing",
+                angle: "360° Circumferential Expansion",
+                steps: [
+                    "Supine 3-Part Belly, Lateral Rib, and Chest Expansion Breathing — 10 slow cycles",
+                    "Hands-Around-Ribs Lateral Resistance Expansion — 8 breaths pushing ribs into palms",
+                    "Crocodile Pose Prone Diaphragmatic Breathing — 8 full breaths pushing belly into floor",
+                    "Supported Foam Roller Thoracic Extension Breath Holds — 4 slow breath holds on back"
+                ]
+            },
+            {
+                id: "rx-29",
+                code: "POST-DEAD-29",
+                format: "workout",
+                title: "Post-Deadlift Posterior Chain Reset & Decompression",
+                joint: "spine",
+                jointLabel: "Lumbar Spine, Pelvis & Hams",
+                env: "gym",
+                envLabel: "Gym Rig / Wall",
+                eq: "band",
+                eqLabel: "Tension Band",
+                summary: "Designed immediately following heavy deadlifts, squats, or kettlebell swings to take compressive axial spinal loads off lumbar discs and lengthen spastic erectores.",
+                tissue: "Thoracolumbar Fascia, Hamstrings, Quadratus Lumborum",
+                restriction: "Post-Load Axial Spinal Compression",
+                angle: "Axial Decompression Traction",
+                steps: [
+                    "Overhead Rig Hang with Relaxed Pelvis — 30 seconds hanging to traction spine",
+                    "Banded Supine Hamstring Floss & Leg Drops — 10 reps pulling toes toward face",
+                    "Wide-Knee Child's Pose with Ribcage Side-Walks — 6 breaths walking hands left and right",
+                    "Passive Supine 90/90 Legs-on-Box Rest — 2 minutes of effortless diaphragmatic breathing"
+                ]
+            },
+            {
+                id: "rx-30",
+                code: "SLUM-SLEE-30",
+                format: "reset",
+                title: "Fascial Unwinding & Full-Spine Bedtime Protocol",
+                joint: "all",
+                jointLabel: "Systemic Fascial Meridians",
+                env: "home",
+                envLabel: "Home / Bed / Rug",
+                eq: "none",
+                eqLabel: "Zero Hardware",
+                summary: "A quiet, slow cadence sequence utilizing gravity and prolonged breath exhalations to melt tension along the superficial front, back, and spiral fascial lines before sleep.",
+                tissue: "Superficial Back Line, Spiral Fascial Meridian",
+                restriction: "Systemic Daily Muscle Hypertonicity",
+                angle: "Passive Restorative Flows",
+                steps: [
+                    "Supine Reclining Butterfly with Belly Breathing — 10 long relaxing exhalations",
+                    "Gentle Knee Hugs to Chest with Sacral Rocking — 12 slow circular lower back massages",
+                    "Full-Body Morning Pencil Stretch in Bed — 4 giant inhalations reaching toes and hands long",
+                    "Corpse Pose (Savasana) Progressive Muscle Relaxation — 2 minutes of mental scanning"
+                ]
+            }
+        ];
+        const kinematicVectors = {
+            hips: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <circle cx="80" cy="25" r="10" fill="#080e1a" stroke="#06b6d4" stroke-width="1.5"/>
+                    <path d="M80,35 L80,65 L45,100 M80,65 L115,100" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="80" cy="65" r="6" fill="#f97316"/>
+                    <path d="M55,60 Q80,75 105,60" stroke="#f97316" stroke-dasharray="2,2" fill="none"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">ACETABULUM ROTATION</text>
+                </svg>
+            `,
+            spine: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <path d="M80,15 Q60,45 80,75 T80,105" stroke="#06b6d4" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <circle cx="80" cy="15" r="5" fill="#080e1a" stroke="#06b6d4" stroke-width="1.5"/>
+                    <circle cx="70" cy="45" r="4" fill="#f97316"/>
+                    <circle cx="80" cy="75" r="5" fill="#22d3ee"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">THORACIC EXTENSION</text>
+                </svg>
+            `,
+            shoulders: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <circle cx="80" cy="30" r="9" fill="#080e1a" stroke="#232b38" stroke-width="1.5"/>
+                    <path d="M40,40 Q80,25 120,40" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="40" cy="40" r="5" fill="#f97316"/>
+                    <circle cx="120" cy="40" r="5" fill="#f97316"/>
+                    <path d="M40,40 L30,85 M120,40 L130,85" stroke="#232b38" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">SCAPULAR ROTATION</text>
+                </svg>
+            `,
+            ankles: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <path d="M75,20 L80,80 L115,80" stroke="#06b6d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="80" cy="80" r="5" fill="#f97316"/>
+                    <path d="M100,65 Q110,80 100,95" stroke="#22d3ee" stroke-dasharray="2,2" fill="none"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">DORSIFLEXION GLIDE</text>
+                </svg>
+            `,
+            knees: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <path d="M65,20 L95,55 L70,95" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="95" cy="55" r="6" fill="#f97316"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">PATELLAR TENSION</text>
+                </svg>
+            `,
+            wrists: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <path d="M45,60 L95,60 L115,40" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="95" cy="60" r="5" fill="#f97316"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">CARPAL GLIDE</text>
+                </svg>
+            `,
+            all: `
+                <svg viewBox="0 0 160 120" class="w-full h-28">
+                    <circle cx="80" cy="18" r="8" fill="#080e1a" stroke="#06b6d4" stroke-width="1.5"/>
+                    <path d="M80,26 L80,65 L65,100 M80,65 L95,100 M60,40 L100,40" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="80" cy="48" r="3" fill="#f97316"/>
+                    <text x="80" y="112" text-anchor="middle" font-size="8" fill="#9aa3b2" font-family="monospace">FULL KINETIC CHAIN</text>
+                </svg>
+            `
+        };
+
+        let activeJointFilter = 'all';
+        let activePlane = 'sagittal';
+        let savedRx = JSON.parse(localStorage.getItem('mobilitysync_rx_list') || '[]');
+        let activeModalProtocolId = null;
+
+        // Render Monograph Cards
+        function renderProtocols(list) {
+            const container = document.getElementById('monograph-container');
+            container.innerHTML = '';
+
+            document.getElementById('protocols-count').innerText = `INDEX: ${list.length} PROTOCOL${list.length === 1 ? '' : 'S'} ACTIVE`;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full border border-slateBorder bg-specimenPanel p-8 rounded text-center">
+                        <i class="fa-solid fa-bone text-cartilageCyan/40 text-3xl mb-2"></i>
+                        <h4 class="font-specimen-title text-boneIvory font-bold text-sm">No Matching Anatomical Protocols</h4>
+                        <p class="text-xs font-clinical text-boneMuted max-w-sm mx-auto mt-1 mb-4">No routines correspond with current joint, environment, or tool filters.</p>
+                        <button onclick="resetFilters()" class="px-3 py-1.5 bg-cartilageCyan text-black font-clinical font-bold text-xs rounded">Reset All Filters</button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(p => {
+                const isSaved = savedRx.includes(p.id);
+                const vectorSvg = kinematicVectors[p.joint] || kinematicVectors.all;
+
+                const card = document.createElement('div');
+                card.className = 'border border-slateBorder bg-specimenPanel/90 hover:border-cartilageCyan/60 rounded p-4 flex flex-col justify-between transition cursor-pointer group shadow-lg';
+                card.innerHTML = `
+                    <div>
+                        <!-- Top Metadata Rule -->
+                        <div class="flex items-center justify-between border-b border-slateBorder/60 pb-2 mb-3">
+                            <span class="text-[9px] font-clinical text-cartilageCyan font-semibold tracking-wider">${p.code}</span>
+                            <span class="text-[9px] font-clinical text-boneMuted">${p.jointLabel}</span>
+                        </div>
+
+                        <!-- Vector Preview Box -->
+                        <div class="h-28 bg-specimenBg border border-slateBorder/40 rounded flex items-center justify-center p-2 mb-3 overflow-hidden group-hover:border-cartilageCyan/30 transition">
+                            ${vectorSvg}
+                        </div>
+
+                        <h4 class="font-specimen-title text-sm font-bold text-boneIvory group-hover:text-cartilageCyan transition leading-snug mb-1.5">${p.title}</h4>
+                        <p class="text-xs font-monograph text-boneMuted line-clamp-2 leading-relaxed mb-3">${p.summary}</p>
+                        
+                        <!-- Clinical Specimen Metrics -->
+                        <div class="pt-2 border-t border-slateBorder/40 flex items-center justify-between text-[10px] font-clinical text-boneMuted">
+                            <span><i class="fa-solid fa-location-dot text-cartilageCyan mr-1"></i> ${p.envLabel.split('/')[0]}</span>
+                            <span><i class="fa-solid fa-ruler-combined text-synovialGlow mr-1"></i> ${p.angle}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slateBorder/60 flex items-center justify-between text-xs font-clinical">
+                        <span class="text-cartilageCyan font-bold flex items-center gap-1 group-hover:translate-x-1 transition">
+                            Open Rx Dossier <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                        <i class="fa-solid fa-bookmark ${isSaved ? 'text-cartilageCyan' : 'text-slateBorder'}"></i>
+                    </div>
+                `;
+                card.onclick = () => openProtocolModal(p);
+                container.appendChild(card);
+            });
+        }
+
+        // Filter Evaluation
+        function evaluateFilters() {
+            const env = document.getElementById('filter-env').value;
+            const eq = document.getElementById('filter-eq').value;
+            const format = document.getElementById('filter-format').value;
+            const keyword = document.getElementById('filter-keyword').value.toLowerCase().trim();
+
+            const filtered = clinicalProtocols.filter(p => {
+                if (activeJointFilter !== 'all' && p.joint !== activeJointFilter) return false;
+                if (env !== 'all' && p.env !== env) return false;
+                if (eq !== 'all' && p.eq !== eq) return false;
+                if (format !== 'all' && p.format !== format) return false;
+                if (keyword && !p.title.toLowerCase().includes(keyword) && !p.summary.toLowerCase().includes(keyword) && !p.tissue.toLowerCase().includes(keyword)) return false;
+                return true;
+            });
+
+            renderProtocols(filtered);
+        }
+
+        function resetFilters() {
+            activeJointFilter = 'all';
+            document.getElementById('filter-env').value = 'all';
+            document.getElementById('filter-eq').value = 'all';
+            document.getElementById('filter-format').value = 'all';
+            document.getElementById('filter-keyword').value = '';
+            document.getElementById('active-joint-display').innerText = "POLYARTICULAR KINETIC CHAIN (FULL SPECIMEN)";
+            document.getElementById('dossier-headline').innerText = "Systemic Kinetic Integration";
+            document.getElementById('dossier-biomech-notes').innerText = "Select any pulsing joint capsule on the radiograph to isolate specific articulating bones, mechanical restrictions, and physical-therapy grade movement monographs.";
+            document.getElementById('dossier-tissue-target').innerText = "All Connective Tissue";
+            document.getElementById('dossier-restriction').innerText = "Global Sedentary Guarding";
+            document.getElementById('active-anatomical-code').innerText = "ARTICULATION: MULTI-AXIS";
+
+            // Remove highlight on bones
+            document.querySelectorAll('.bone-highlight').forEach(el => el.classList.remove('bone-highlight'));
+
+            evaluateFilters();
+        }
+
+        // Open Detail Modal
+        function openProtocolModal(protocol) {
+            activeModalProtocolId = protocol.id;
+            document.getElementById('modal-rx-id').innerText = protocol.code;
+            document.getElementById('modal-title').innerText = protocol.title;
+            document.getElementById('modal-summary').innerText = protocol.summary;
+            document.getElementById('modal-env').innerText = protocol.envLabel;
+            document.getElementById('modal-eq').innerText = protocol.eqLabel;
+
+            const vectorContainer = document.getElementById('modal-vector-box');
+            vectorContainer.innerHTML = kinematicVectors[protocol.joint] || kinematicVectors.all;
+
+            const stepsContainer = document.getElementById('modal-steps-container');
+            stepsContainer.innerHTML = '';
+            protocol.steps.forEach((step, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-3 bg-specimenSurface rounded border border-slateBorder flex items-start gap-3';
+                item.innerHTML = `
+                    <span class="text-cartilageCyan font-bold text-xs mt-0.5">0${index + 1}.</span>
+                    <span class="leading-relaxed text-boneIvory">${step}</span>
+                `;
+                stepsContainer.appendChild(item);
+            });
+
+            updateModalSaveButton();
+            document.getElementById('protocol-modal').classList.remove('hidden');
+        }
+
+        function updateModalSaveButton() {
+            const btn = document.getElementById('modal-save-rx-btn');
+            if (savedRx.includes(activeModalProtocolId)) {
+                btn.innerHTML = `<i class="fa-solid fa-bookmark text-black"></i> <span class="hidden sm:inline">Prescription Saved</span>`;
+                btn.className = 'px-3 py-1.5 rounded border border-cartilageCyan bg-cartilageCyan text-xs font-clinical text-black font-bold flex items-center gap-1.5 transition';
+            } else {
+                btn.innerHTML = `<i class="fa-regular fa-bookmark"></i> <span class="hidden sm:inline">Save Rx</span>`;
+                btn.className = 'px-3 py-1.5 rounded border border-slateBorder bg-specimenSurface hover:border-cartilageCyan text-xs font-clinical text-boneIvory flex items-center gap-1.5 transition';
+            }
+        }
+
+        function toggleSaveRx(id) {
+            if (savedRx.includes(id)) {
+                savedRx = savedRx.filter(item => item !== id);
+            } else {
+                savedRx.push(id);
+            }
+            localStorage.setItem('mobilitysync_rx_list', JSON.stringify(savedRx));
+            document.getElementById('saved-rx-count').innerText = savedRx.length;
+            updateModalSaveButton();
+            evaluateFilters();
+        }
+
+        // Render Saved Rx Drawer
+        function renderRxDrawer() {
+            const container = document.getElementById('rx-list');
+            container.innerHTML = '';
+
+            if (savedRx.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-boneMuted">
+                        <i class="fa-regular fa-clipboard text-2xl mb-2 text-cartilageCyan/40"></i>
+                        <p class="text-xs">Your physical therapy prescription sheet is empty.</p>
+                        <p class="text-[10px] text-boneMuted/70 mt-1">Bookmark any protocol to compile your customized daily mobility session.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            savedRx.forEach(id => {
+                const protocol = clinicalProtocols.find(p => p.id === id);
+                if (!protocol) return;
+
+                const item = document.createElement('div');
+                item.className = 'p-3 bg-specimenBg border border-slateBorder rounded flex items-center justify-between gap-3';
+                item.innerHTML = `
+                    <div class="min-w-0">
+                        <span class="text-[9px] text-cartilageCyan font-semibold block">${protocol.code}</span>
+                        <h4 class="font-specimen-title text-xs font-bold text-boneIvory truncate">${protocol.title}</h4>
+                        <span class="text-[10px] text-boneMuted">${protocol.steps.length} Cadence Prescriptions</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="btn-rx-open px-2.5 py-1 bg-cartilageCyan text-black font-bold rounded text-xs">Open</button>
+                        <button class="btn-rx-del w-7 h-7 bg-specimenSurface hover:bg-tissueCrimson/20 hover:text-tissueCrimson rounded flex items-center justify-center text-boneMuted transition"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                    </div>
+                `;
+                item.querySelector('.btn-rx-open').onclick = () => {
+                    document.getElementById('rx-drawer').classList.add('hidden');
+                    openProtocolModal(protocol);
+                };
+                item.querySelector('.btn-rx-del').onclick = (e) => {
+                    e.stopPropagation();
+                    toggleSaveRx(protocol.id);
+                    renderRxDrawer();
+                };
+                container.appendChild(item);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProtocols(clinicalProtocols);
+            document.getElementById('saved-rx-count').innerText = savedRx.length;
+
+            // Coordinate tracker on SVG
+            const svg = document.getElementById('skeletal-canvas');
+            svg.addEventListener('mousemove', (e) => {
+                const rect = svg.getBoundingClientRect();
+                const x = Math.round((e.clientX - rect.left) / rect.width * 200);
+                const y = Math.round((e.clientY - rect.top) / rect.height * 350);
+                document.getElementById('mouse-x').innerText = Math.max(0, Math.min(200, x));
+                document.getElementById('mouse-y').innerText = Math.max(0, Math.min(350, y));
+            });
+
+            // Interactive Joint Hotspots
+            document.querySelectorAll('.joint-hotspot').forEach(hotspot => {
+                hotspot.addEventListener('click', () => {
+                    const joint = hotspot.getAttribute('data-joint');
+                    activeJointFilter = joint;
+
+                    // Update UI labels
+                    const jointNames = {
+                        shoulders: "GLENOHUMERAL & SCAPULAR COMPLEX",
+                        spine: "T1-T12 THORACIC & LUMBAR SPINAL AXIS",
+                        hips: "ACETABULOFEMORAL & PELVIC GIRDLE",
+                        knees: "PATELLOFEMORAL & TIBIOFEMORAL JOINT",
+                        ankles: "TALOCRURAL & SUBTALAR CAPSULE",
+                        wrists: "RADIOCARPAL & FOREARM FASCIAL TUNNEL"
+                    };
+
+                    const tissueTargets = {
+                        shoulders: "Rotator Cuff, Subscapularis, Pec Minor",
+                        spine: "Erector Spinae, Rhomboids, Intercostals",
+                        hips: "Psoas Major, Piriformis, Gluteus Medius",
+                        knees: "Patellar Tendon, Quads, Hamstring Insertions",
+                        ankles: "Talus Bone, Achilles, Plantar Aponeurosis",
+                        wrists: "Carpal Tunnel, Flexor Digitorum Sheath"
+                    };
+
+                    const restrictions = {
+                        shoulders: "Anterior Humeral Head Translation",
+                        spine: "Thoracic Kyphotic Flexion Lock",
+                        hips: "Femoral Internal Rotation Deficit",
+                        knees: "Patellar Compression & Quad Tension",
+                        ankles: "Talocrural Dorsiflexion Block",
+                        wrists: "Transverse Carpal Ligament Tightness"
+                    };
+
+                    document.getElementById('active-joint-display').innerText = jointNames[joint] || joint.toUpperCase();
+                    document.getElementById('dossier-headline').innerText = jointNames[joint] || joint.toUpperCase();
+                    document.getElementById('dossier-tissue-target').innerText = tissueTargets[joint] || "Myofascial Tissue";
+                    document.getElementById('dossier-restriction').innerText = restrictions[joint] || "Kinetic Limitation";
+                    document.getElementById('active-anatomical-code').innerText = `ISOLATION: ${joint.toUpperCase()}`;
+
+                    evaluateFilters();
+
+                    // Smooth scroll down to protocols
+                    document.getElementById('monograph-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // Toggle Fascia Layer
+            document.getElementById('btn-toggle-fascia').onclick = (e) => {
+                const layer = document.getElementById('fascial-layer');
+                const isHidden = layer.classList.toggle('hidden');
+                e.currentTarget.className = isHidden 
+                    ? 'px-2 py-1 rounded text-[10px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:border-cartilageCyan transition flex items-center gap-1'
+                    : 'px-2 py-1 rounded text-[10px] font-clinical border border-fasciaTendon bg-fasciaTendon/15 text-fasciaTendon font-bold transition flex items-center gap-1';
+            };
+
+            // Toggle Angle Calipers
+            document.getElementById('btn-toggle-angles').onclick = (e) => {
+                const layer = document.getElementById('caliper-arcs');
+                const isHidden = layer.classList.toggle('hidden');
+                e.currentTarget.className = isHidden 
+                    ? 'px-2 py-1 rounded text-[10px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:border-cartilageCyan transition flex items-center gap-1'
+                    : 'px-2 py-1 rounded text-[10px] font-clinical border border-cartilageCyan bg-cartilageCyan/15 text-cartilageCyan font-bold transition flex items-center gap-1';
+            };
+
+            // Anterior / Posterior Views
+            document.getElementById('btn-view-ant').onclick = (e) => {
+                e.target.className = 'px-2 py-0.5 text-[10px] font-clinical rounded bg-cartilageCyan text-black font-bold transition';
+                document.getElementById('btn-view-post').className = 'px-2 py-0.5 text-[10px] font-clinical rounded text-boneMuted hover:text-boneIvory transition';
+                document.getElementById('skeleton-group').style.transform = 'scaleX(1)';
+                document.getElementById('tissue-envelope').style.transform = 'scaleX(1)';
+            };
+            document.getElementById('btn-view-post').onclick = (e) => {
+                e.target.className = 'px-2 py-0.5 text-[10px] font-clinical rounded bg-cartilageCyan text-black font-bold transition';
+                document.getElementById('btn-view-ant').className = 'px-2 py-0.5 text-[10px] font-clinical rounded text-boneMuted hover:text-boneIvory transition';
+                document.getElementById('skeleton-group').style.transform = 'scaleX(-1)';
+                document.getElementById('skeleton-group').style.transformOrigin = 'center';
+                document.getElementById('tissue-envelope').style.transform = 'scaleX(-1)';
+                document.getElementById('tissue-envelope').style.transformOrigin = 'center';
+            };
+
+            // Plane Buttons
+            document.querySelectorAll('.plane-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.plane-btn').forEach(b => {
+                        b.className = 'plane-btn px-2.5 py-1 rounded text-[11px] font-clinical border border-slateBorder bg-specimenBg text-boneMuted hover:text-boneIvory';
+                    });
+                    btn.className = 'plane-btn px-2.5 py-1 rounded text-[11px] font-clinical border border-cartilageCyan bg-cartilageCyan/15 text-cartilageCyan font-semibold';
+                    activePlane = btn.getAttribute('data-plane');
+                    document.getElementById('calibrated-plane-label').innerText = `${activePlane.toUpperCase()} PLANE`;
+                };
+            });
+
+            // Filter dropdown listeners
+            document.getElementById('filter-env').onchange = evaluateFilters;
+            document.getElementById('filter-eq').onchange = evaluateFilters;
+            document.getElementById('filter-format').onchange = evaluateFilters;
+            document.getElementById('filter-keyword').oninput = evaluateFilters;
+
+            // Clear target button
+            document.getElementById('btn-reset-specimen').onclick = resetFilters;
+
+            // Random Shuffler
+            document.getElementById('btn-shuffle-monograph').onclick = () => {
+                const randomProtocol = clinicalProtocols[Math.floor(Math.random() * clinicalProtocols.length)];
+                openProtocolModal(randomProtocol);
+            };
+
+            // Modal Controls
+            document.getElementById('close-modal').onclick = () => {
+                document.getElementById('protocol-modal').classList.add('hidden');
+            };
+            document.getElementById('modal-save-rx-btn').onclick = () => {
+                if (activeModalProtocolId) toggleSaveRx(activeModalProtocolId);
+            };
+
+            // Rx Drawer Controls
+            document.getElementById('btn-open-rx').onclick = () => {
+                renderRxDrawer();
+                document.getElementById('rx-drawer').classList.remove('hidden');
+            };
+            document.getElementById('close-rx-drawer').onclick = () => {
+                document.getElementById('rx-drawer').classList.add('hidden');
+            };
+        });
+    </script>
+</body>
+</html>
